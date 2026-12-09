@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>잔류농약 허용기준 검색</title>
+<style>
+  :root{ --bg:#FAFAF7; --ink:#14201E; --soft:#4B5854; --primary:#2F6F5E; --primary-dark:#204A3F; --accent-soft:#FBEBC8;
+         --border:#E3E0D6; --card:#fff; --danger:#B54545; }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Malgun Gothic",sans-serif; font-size:13.5px; }
+  button{ font-family:inherit; }
+  .wrap{ max-width:780px; margin:0 auto; padding:28px 20px 80px; }
+  h1{ margin:0; font-size:27px; line-height:1.35; font-weight:800; letter-spacing:-.3px; }
+  .sub{ margin:10px 0 0; color:var(--soft); line-height:1.7; }
+
+  .row{ display:flex; gap:8px; margin-top:22px; }
+  input[type=text]{ flex:1; min-width:0; font-size:16px; font-family:inherit; padding:12px 14px; border:1.5px solid var(--border); border-radius:6px; background:var(--card); color:var(--ink); }
+  input[type=text]:focus{ outline:none; border-color:var(--primary); }
+  .btn{ border:none; background:var(--primary); color:#fff; font-size:14.5px; font-weight:700; padding:0 20px; border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .btn:hover{ background:var(--primary-dark); }
+  .exact{ display:flex; align-items:center; gap:7px; margin-top:10px; font-weight:600; cursor:pointer; }
+  .exact input{ width:16px; height:16px; accent-color:var(--primary); }
+  .hint{ margin-top:6px; color:var(--soft); line-height:1.6; }
+
+  .msg{ margin-top:20px; padding:16px; border:1px dashed var(--border); border-radius:10px; color:var(--soft); text-align:center; line-height:1.6; }
+  .msg.err{ color:var(--danger); border-color:#E5B4B4; }
+  .sug{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+  .sug button{ border:1.5px solid var(--primary); background:#fff; color:var(--primary-dark); border-radius:999px; padding:7px 14px; font-weight:600; cursor:pointer; }
+
+  .banner{ margin-top:22px; padding:14px 16px; background:var(--accent-soft); border-radius:6px; color:#6B4A00; line-height:1.55; }
+  .banner .note{ margin-bottom:8px; padding-bottom:8px; border-bottom:1px dashed rgba(107,74,0,.35); color:#8A4B00; }
+  .banner b{ color:var(--ink); }
+
+  .flt{ margin-top:16px; padding:12px; background:#fff; border:1.5px solid var(--primary); border-radius:10px; }
+  .flt label{ display:block; font-weight:700; color:var(--primary-dark); margin-bottom:8px; }
+  .flt .r{ display:flex; gap:8px; }
+  .flt .clr{ border:1.5px solid var(--border); background:#fff; color:var(--soft); border-radius:6px; padding:0 14px; font-weight:600; cursor:pointer; }
+  #fltInfo{ margin-top:8px; color:var(--soft); }
+
+  .grp{ margin-top:24px; }
+  .grp h2{ margin:0; font-size:16.5px; font-weight:700; line-height:1.4; }
+  .grp h2 small{ display:block; font-size:13.5px; font-weight:600; color:var(--soft); }
+  .grp h2 span{ font-size:12px; font-weight:600; background:#EFEDE4; color:var(--soft); padding:2px 8px; border-radius:999px; vertical-align:middle; }
+  .tw{ margin-top:10px; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#fff; }
+  table{ width:100%; border-collapse:collapse; min-width:320px; }
+  th{ text-align:left; background:#F1EFE6; color:var(--soft); padding:9px 10px; white-space:nowrap; }
+  td{ padding:9px 10px; border-top:1px solid var(--border); vertical-align:top; line-height:1.5; }
+  td:first-child{ font-weight:600; word-break:keep-all; }
+  td.v, th.v{ text-align:right; white-space:nowrap; }
+  mark{ background:#FFE58A; border-radius:2px; padding:0 1px; }
+
+  .mode{ display:flex; gap:8px; margin-top:20px; }
+  .mode label{ flex:1; text-align:center; padding:10px 8px; border:1.5px solid var(--border); border-radius:6px; background:var(--card); font-weight:700; color:var(--soft); cursor:pointer; }
+  .mode input{ position:absolute; opacity:0; pointer-events:none; }
+  .mode input:checked + label{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .mode .m{ flex:1; position:relative; display:flex; }
+  .mode .m label{ width:100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>잔류농약 허용기준 검색</h1>
+  <p class="sub">농약명을 한글 또는 영어로 입력하면 식품별 잔류허용기준(mg/kg)을 검색합니다.<br>일부 단어만 입력해도 검색 가능 합니다.</p>
+
+  <div class="mode">
+    <div class="m"><input type="radio" name="mode" id="mode_p" value="p" checked><label for="mode_p">농약명으로 검색</label></div>
+    <div class="m"><input type="radio" name="mode" id="mode_f" value="f"><label for="mode_f">식품명으로 검색</label></div>
+  </div>
+
+  <div class="row">
+    <input type="text" id="q" placeholder="예: 클로르피리포스, chlorpyrifos" autocomplete="off">
+    <button class="btn" id="go" type="button">찾기</button>
+  </div>
+  <label class="exact"><input type="checkbox" id="exact"> <span id="exactTxt">정확히 일치하는 농약명만 검색</span></label>
+  <div class="hint">체크박스를 켜면 입력한 단어와 정확히 같은 이름만 검색합니다. 꺼두면 입력한 단어가 포함된 모든 항목을 가나다순으로 보여줍니다. 식품명으로 검색하면 해당 식품에 허용기준이 있는 농약이 모두 나옵니다. 영어는 대소문자·띄어쓰기·하이픈(-)을 구분하지 않습니다.</div>
+
+  <div id="out"></div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ko = (a, b) => a.localeCompare(b, 'ko');
+const QUOTES = [['"','"'], ['“','”'], ["'","'"], ['‘','’']];
+const FILE = 'pesticide.csv';                          // data 폴더의 CSV 파일명
+let PEST = [], loadNote = '';       // PEST: {ko, en, kn, en_n, foods:[{food, mrl}]}
+let CUR = null;                                       // 현재 검색 결과
+
+/* ---------- CSV 읽기 ---------- */
+function decodeText(buf){
+  try { return new TextDecoder('utf-8', { fatal:true }).decode(buf); }
+  catch(e){ return new TextDecoder('euc-kr').decode(buf); }
+}
+function parseCSV(text){
+  const first = text.split(/\r?\n/)[0] || '';
+  const cnt = ch => first.split(ch).length - 1;
+  const DELIM = cnt('\t') > cnt(',') && cnt('\t') >= cnt(';') ? '\t' : (cnt(';') > cnt(',') ? ';' : ',');
+  const rows = []; let row = [], f = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){ if(c === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if(c === '"') q = true;
+    else if(c === DELIM){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){ if(c === '\r' && text[i+1] === '\n') i++; row.push(f); f = ''; rows.push(row); row = []; }
+    else f += c;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const norm = s => String(s).toLowerCase().replace(/[\s\-‐-―_,.]/g, '');   // 대소문자·공백·하이픈 무시
+
+async function loadAll(){
+  try {
+    const r = await fetch('data/' + FILE, { cache:'no-cache' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const text = decodeText(await r.arrayBuffer()).replace(/^﻿/, '');
+    const rows = parseCSV(text).filter(r => r.some(c => c.trim() !== '')).slice(1);   // 첫 행(제목 행) 제외
+    const map = new Map(); let pk = '', pe = '';
+    rows.forEach(r => {
+      let k = (r[0] || '').trim(), e = (r[1] || '').trim(); const food = (r[2] || '').trim(), mrl = (r[3] || '').trim();
+      if(!k && !e){ k = pk; e = pe; }                 // 농약명 칸이 비어 있으면 위 행의 농약으로 간주
+      else { pk = k; pe = e; }
+      if(!(k || e) || !food) return;
+      const key = k + '␟' + e;
+      if(!map.has(key)) map.set(key, { ko:k, en:e, kn:norm(k), en_n:norm(e), foods:[] });
+      map.get(key).foods.push({ food, mrl });
+    });
+    PEST = [...map.values()];
+    loadNote = PEST.length ? '' : 'data/' + FILE + ' 에 읽을 수 있는 데이터가 없습니다.';
+  } catch(e){ PEST = []; loadNote = 'data 폴더에서 ' + FILE + ' 을(를) 읽지 못했습니다 (' + (e.message || e) + ').'; }
+}
+
+/* ---------- 오타 후보 (자모 편집거리, 한글·영어 공통) ---------- */
+const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function toJamo(s){ let o = ''; for(const ch of s){ const c = ch.charCodeAt(0);
+  if(c >= 0xAC00 && c <= 0xD7A3){ const i = c - 0xAC00; o += CHO[Math.floor(i/588)] + JUNG[Math.floor((i%588)/28)] + JONG[i%28]; } else o += ch; } return o; }
+function minSubDist(p, t){ const m = p.length, n = t.length; if(!m) return 0; let prev = new Array(n+1).fill(0);
+  for(let i = 1; i <= m; i++){ const cur = [i]; for(let j = 1; j <= n; j++) cur.push(Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (p[i-1] === t[j-1] ? 0 : 1))); prev = cur; }
+  return Math.min(...prev); }
+function similar(query, limit){
+  const qk = toJamo(norm(query)); if(!qk) return [];
+  const out = [];
+  PEST.forEach(p => {
+    const cands = [p.kn, p.en_n].filter(Boolean).map(c => toJamo(c));
+    const ratio = Math.min(...cands.map(c => minSubDist(qk, c) / qk.length));
+    out.push({ p, ratio });
+  });
+  return out.filter(s => s.ratio <= 0.5).sort((a, b) => a.ratio - b.ratio).slice(0, limit);
+}
+const label = p => p.ko + (p.en ? ' (' + p.en + ')' : '');
+
+/* ---------- 검색 ---------- */
+function find(query, exact){
+  const q = norm(query); if(!q) return [];
+  const eq = s => s && (exact ? s === q : s.includes(q));
+  return PEST.filter(p => eq(p.kn) || eq(p.en_n)).sort((a, b) => ko(a.ko || a.en, b.ko || b.en));
+}
+function say(html, err){ $('out').innerHTML = '<div class="msg' + (err ? ' err' : '') + '">' + html + '</div>'; }
+
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+function syncMode(){
+  const f = mode() === 'f';
+  $('q').placeholder = f ? '예: 사과, 배추, 쌀' : '예: 클로르피리포스, chlorpyrifos';
+  $('exactTxt').textContent = f ? '정확히 일치하는 식품명만 검색' : '정확히 일치하는 농약명만 검색';
+  $('out').innerHTML = '';
+}
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', syncMode));
+
+/* 식품명으로 검색: 식품 -> 농약 목록 */
+function runFood(raw){
+  let exact = $('exact').checked, query = raw;
+  for(const [o, c] of QUOTES){ if(raw.length >= 2 && raw[0] === o && raw[raw.length-1] === c){ query = raw.slice(1,-1).trim(); exact = true; break; } }
+  const q = norm(query); if(!q){ say('식품명을 입력해주세요.', true); return; }
+  const byFood = new Map();
+  PEST.forEach(p => p.foods.forEach(f => {
+    const n = norm(f.food);
+    if(exact ? n === q : n.includes(q)){
+      if(!byFood.has(f.food)) byFood.set(f.food, []);
+      byFood.get(f.food).push({ p, mrl:f.mrl });
+    }
+  }));
+  if(!byFood.size){
+    const names = [...new Set(PEST.flatMap(p => p.foods.map(f => f.food)))];
+    const qk = toJamo(q);
+    const sug = names.map(n => ({ n, r:minSubDist(qk, toJamo(norm(n))) / qk.length })).filter(x => x.r <= 0.5).sort((a, b) => a.r - b.r).slice(0, 5);
+    let h = '등록된 식품명이 없습니다. "' + esc(query) + '"';
+    if(sug.length) h += '<br>혹시 이것을 찾으셨나요?<div class="sug">' + sug.map(x => '<button type="button" data-t="' + esc(x.n) + '">' + esc(x.n) + '</button>').join('') + '</div>';
+    say(h, true);
+    document.querySelectorAll('.sug button').forEach(b => b.onclick = () => { $('q').value = b.dataset.t; runFood(b.dataset.t); });
+    return;
+  }
+  const foods = [...byFood.keys()].sort(ko);
+  const total = foods.reduce((n, k) => n + byFood.get(k).length, 0);
+  let html = '<div class="banner" id="banner"><b>"' + esc(query) + '" ' + (exact ? '정확일치' : '포함') + ' 식품 ' + foods.length + '종</b> · 농약 ' + total.toLocaleString() + '건: ' + esc(foods.join(', ')) + '</div>' +
+    '<div class="flt"><label for="flt">결과 내 농약명 검색</label><div class="r"><input type="text" id="flt" placeholder="예: 클로르, chlor (일부만 입력해도 검색)" autocomplete="off"><button class="clr" id="fltClr" type="button">지우기</button></div><div id="fltInfo"></div></div><div id="groups"></div>';
+  $('out').innerHTML = html;
+  const draw = () => {
+    const fq = norm($('flt').value); let shown = 0, g = '';
+    foods.forEach(fd => {
+      const rows = byFood.get(fd).filter(x => !fq || x.p.kn.includes(fq) || x.p.en_n.includes(fq))
+        .sort((a, b) => ko(a.p.ko || a.p.en, b.p.ko || b.p.en));
+      if(!rows.length) return; shown += rows.length;
+      g += '<div class="grp"><h2>' + esc(fd) + ' <span>' + rows.length + '</span></h2><div class="tw"><table><thead><tr><th>농약명</th><th>영문명</th><th class="v">잔류허용기준 (mg/kg)</th></tr></thead><tbody>' +
+        rows.map(x => '<tr><td>' + esc(x.p.ko || '-') + '</td><td>' + esc(x.p.en || '-') + '</td><td class="v">' + esc(x.mrl || '-') + '</td></tr>').join('') + '</tbody></table></div></div>';
+    });
+    $('groups').innerHTML = g || '<div class="msg">"' + esc($('flt').value) + '"에 해당하는 농약이 없습니다.</div>';
+    $('fltInfo').textContent = fq ? '농약 ' + shown.toLocaleString() + '건이 일치합니다.' : '';
+  };
+  $('flt').addEventListener('input', draw);
+  $('fltClr').onclick = () => { $('flt').value = ''; draw(); $('flt').focus(); };
+  draw();
+  $('banner').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function run(){
+  if(!PEST.length){ say(esc(loadNote) || '데이터가 없습니다.', true); return; }
+  const raw = $('q').value.trim();
+  if(!raw){ say(mode() === 'f' ? '식품명을 입력해주세요.' : '농약명을 입력해주세요.', true); return; }
+  if(mode() === 'f'){ runFood(raw); return; }
+  let exact = $('exact').checked, query = raw;
+  for(const [o, c] of QUOTES){ if(raw.length >= 2 && raw[0] === o && raw[raw.length-1] === c){ query = raw.slice(1,-1).trim(); exact = true; break; } }
+  if(!query){ say('농약명을 입력해주세요.', true); return; }
+
+  let hits = find(query, exact), correction = null, used = query;
+  if(!hits.length){
+    const sug = similar(query, 5);
+    if(sug.length && sug[0].ratio <= 0.25){ used = sug[0].p.ko || sug[0].p.en; correction = { from:query, to:used }; hits = find(used, true); }
+    else {
+      let h = '등록된 농약명이 없습니다. "' + esc(query) + '"';
+      if(sug.length) h += '<br>혹시 이것을 찾으셨나요?<div class="sug">' + sug.map(s => '<button type="button" data-t="' + esc(s.p.ko || s.p.en) + '">' + esc(label(s.p)) + '</button>').join('') + '</div>';
+      say(h, true);
+      document.querySelectorAll('.sug button').forEach(b => b.onclick = () => { $('q').value = b.dataset.t; run(); });
+      return;
+    }
+  }
+  CUR = { hits, used, exact, correction };
+  const note = correction ? '<div class="note">"' + esc(correction.from) + '"은(는) 오타로 판단되어 "' + esc(correction.to) + '"(으)로 검색했습니다.</div>' : '';
+  const total = hits.reduce((n, p) => n + p.foods.length, 0);
+  $('out').innerHTML =
+    '<div class="banner" id="banner">' + note + '<b>"' + esc(used) + '" ' + (exact ? '정확일치' : '포함') + ' 농약 ' + hits.length + '종</b> · 식품 ' + total.toLocaleString() + '건: ' + esc(hits.map(label).join(', ')) + '</div>' +
+    '<div class="flt"><label for="flt">결과 내 식품명 검색</label><div class="r"><input type="text" id="flt" placeholder="예: 사과, 배추 (일부만 입력해도 검색)" autocomplete="off"><button class="clr" id="fltClr" type="button">지우기</button></div><div id="fltInfo"></div></div>' +
+    '<div id="groups"></div>';
+  $('flt').addEventListener('input', renderGroups);
+  $('fltClr').onclick = () => { $('flt').value = ''; renderGroups(); $('flt').focus(); };
+  renderGroups();
+  $('banner').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function renderGroups(){
+  const fq = norm($('flt').value);
+  const mark = s => {                                   // 일치 부분 강조
+    if(!fq) return esc(s);
+    const n = norm(s); const idx = n.indexOf(fq); if(idx < 0) return esc(s);
+    let start = -1, end = -1, k = 0;
+    for(let i = 0; i < s.length; i++){ if(norm(s[i]) === '') continue;
+      if(k === idx) start = i; k++; if(k === idx + fq.length){ end = i + 1; break; } }
+    if(start < 0 || end < 0) return esc(s);
+    return esc(s.slice(0, start)) + '<mark>' + esc(s.slice(start, end)) + '</mark>' + esc(s.slice(end));
+  };
+  let shown = 0, html = '';
+  CUR.hits.forEach(p => {
+    const foods = p.foods.filter(f => !fq || norm(f.food).includes(fq)).sort((a, b) => ko(a.food, b.food));
+    if(!foods.length) return;
+    shown += foods.length;
+    html += '<div class="grp"><h2>' + esc(p.ko || p.en) + (p.ko && p.en ? '<small>' + esc(p.en) + '</small>' : '') + ' <span>' + foods.length + '</span></h2>' +
+      '<div class="tw"><table><thead><tr><th>식품명</th><th class="v">잔류허용기준 (mg/kg)</th></tr></thead><tbody>' +
+      foods.map(f => '<tr><td>' + mark(f.food) + '</td><td class="v">' + esc(f.mrl || '-') + '</td></tr>').join('') + '</tbody></table></div></div>';
+  });
+  $('groups').innerHTML = html || '<div class="msg">"' + esc($('flt').value) + '"에 해당하는 식품이 없습니다.</div>';
+  $('fltInfo').textContent = fq ? '식품 ' + shown.toLocaleString() + '건이 일치합니다.' : '';
+}
+
+$('go').onclick = run;
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ $('q').blur(); run(); } });
+$('q').addEventListener('focus', () => { $('q').value = ''; });
+
+loadAll();
+</script>
+</body>
+</html>
